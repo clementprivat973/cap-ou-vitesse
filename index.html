@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Cap ou vitesse ?</title>
-<meta name="description" content="Simulateur de voile au portant : on place le départ, l'arrivée et l'axe du vent sur une carte marine du monde, on saisit la vitesse du bateau pour chaque angle au vent, et la page trouve l'angle de descente le plus rapide, l'angle limite et l'avance en jours ou en minutes. Zigzags tracés sur la carte, nord en haut, avec course animée, courbes modifiables. Autres noms : calculateur de VMG portant, polaire, angle optimal de louvoyage vent arrière.">
+<meta name="description" content="Simulateur de voile au portant : on place le départ, l'arrivée et l'axe du vent sur une carte marine du monde, on saisit la vitesse du bateau pour chaque angle au vent dans un second onglet, et la page trouve l'angle de descente le plus rapide, l'angle limite et l'avance en jours ou en minutes. Zigzags tracés sur la carte, nord en haut, avec course animée, courbes modifiables. Autres noms : calculateur de VMG portant, polaire, angle optimal de louvoyage vent arrière.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#a8dfdf" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0d434c" media="(prefers-color-scheme:dark)">
@@ -49,7 +49,7 @@
 }
 #inst{margin:14px 0 0}#inst p{margin:8px 0 0}@media(display-mode:standalone){#inst{display:none}}</style>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#08262c);--ink:light-dark(#0d2f37,#e8f5f5);--soft:light-dark(#48646b,#a5c3c6);--line:light-dark(#d3e0e1,#24474e);--sea:light-dark(#a8dfdf,#0d434c);--land:light-dark(#f7efd5,#48685f);--town:light-dark(#4d5a4a,#c5d3c4);--wave:light-dark(#7fc2c4,#1f626d);--you:light-dark(#c4124b,#ff7ba3);--best:light-dark(#3a35ad,#b3b0ff);--gain:light-dark(#c4124b22,#ff7ba333);--on:light-dark(#fff,#08262c)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08262c);--ink:light-dark(#0d2f37,#e8f5f5);--soft:light-dark(#48646b,#a5c3c6);--line:light-dark(#d3e0e1,#24474e);--sea:light-dark(#a8dfdf,#0d434c);--land:light-dark(#f7efd5,#48685f);--town:light-dark(#4d5a4a,#c5d3c4);--wave:light-dark(#7fc2c4,#1f626d);--you:light-dark(#c4124b,#ff7ba3);--best:light-dark(#3a35ad,#b3b0ff);--up:light-dark(#086245,#7fe0b4);--dn:light-dark(#9a3a00,#ffb285);--gain:light-dark(#c4124b22,#ff7ba333);--on:light-dark(#fff,#08262c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -79,27 +79,43 @@ button:disabled{opacity:.4;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 input[type=range]{width:100%;accent-color:var(--you);margin:0;display:block}
 .ctl{display:grid;gap:12px 28px;grid-template-columns:minmax(0,1fr) auto;align-items:end;margin-top:8px}
-.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin-top:18px}
-.keys b{display:block;font:700 28px/1.15 "Barlow Semi Condensed",sans-serif}
-.keys i{display:inline-block;width:24px;height:0;border-top:4px solid;vertical-align:middle;margin-right:8px}
-.keys span{display:block}
+nav{position:sticky;top:0;z-index:5;background:light-dark(#0d2f37,#041619)}
+nav div{display:flex;max-width:1240px;margin:auto}
+nav button{flex:1;border:0;border-radius:0;min-height:52px;color:#e8f5f5;border-bottom:4px solid transparent;padding:4px 6px 0}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);border-bottom-color:var(--you)}
+nav button:focus-visible{outline-offset:-4px}
+[hidden]{display:none!important}
+#cmp{table-layout:fixed;margin:0;border-collapse:separate;border-spacing:0}
+#cmp th,#cmp td{padding:9px 6px;vertical-align:top;border-top:1px solid var(--line);text-align:left;font-size:15px;line-height:1.25}
+#cmp thead>tr>*{border-top:0}
+#cmp tbody th{padding-left:0;font-weight:500;color:var(--soft)}
+#cmp col:first-child{width:20%}
+#cmp i{display:block;height:0;border-top:4px solid;margin-bottom:6px;width:32px}
+#cmp small{display:block;font-size:13px;font-weight:500;color:var(--soft)}
+#cmp .big td{font:700 clamp(17px,4.7vw,28px)/1.1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}
+#cmp .big small{white-space:normal;font:600 14px/1.3 Barlow,sans-serif;margin-top:3px}
+#cmp .sel{background:var(--gain)}
+#cmp .up,#cmp .up small{color:var(--up)}#cmp .dn,#cmp .dn small{color:var(--dn)}
+.res{font:700 22px/1.2 "Barlow Semi Condensed",sans-serif;margin:0;max-width:none}
 .cols{display:grid;gap:36px 56px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:960px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
-@media(max-width:620px){.keys,.ctl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.ctl{grid-template-columns:minmax(0,1fr)}}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 30px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:10px 0}
 th{font-size:14px;font-weight:600;text-align:left;line-height:1.2;padding:4px 6px 6px 0;vertical-align:bottom}
-td{padding:3px 6px 3px 0;border-top:1px solid var(--line)}
-td:nth-child(-n+2){width:76px}td input:not([type=range]){padding:0 8px}
-td:last-child{width:44px;padding:3px 0}td button{border:0;padding:0;width:44px;font-size:20px;color:var(--soft)}
-tr.on td{background:var(--gain)}
-td:nth-child(3){white-space:nowrap}.adv{font-weight:600;white-space:nowrap}
+.boat td{padding:3px 6px 3px 0;border-top:1px solid var(--line)}
+.boat td:nth-child(-n+2){width:76px}.boat input{padding:0 8px!important}
+.boat td:last-child{width:44px;padding:3px 0}.boat td button{border:0;padding:0;width:44px;font-size:20px;color:var(--soft)}
+.boat tr.on td{background:var(--gain)}
+.boat td:nth-child(3){white-space:nowrap}.adv{font-weight:600;white-space:nowrap}
 .chart{position:relative;margin:8px 0 34px}.chart svg{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
 .tip{position:absolute;pointer-events:none;top:0;background:var(--ink);color:var(--on);padding:6px 10px;border-radius:6px;font-size:14px;line-height:1.35;white-space:nowrap;visibility:hidden}
 #msg{color:var(--you);font-weight:600;min-height:24px}
 details{border-top:1px solid var(--line);padding:14px 0}summary{font-weight:600;cursor:pointer;min-height:32px}
 </style></head><body>
-<header class="sea"><div class="band" style="padding-bottom:4px">
+<nav><div role="tablist" aria-label="Pages"><button role="tab" id="t-trajet" aria-controls="p-trajet">Trajet</button><button role="tab" id="t-vitesses" aria-controls="p-vitesses">Vitesses</button><button role="tab" id="t-reglages" aria-controls="p-reglages">Réglages</button></div></nav>
+<main>
+<section id="p-trajet" role="tabpanel" aria-labelledby="t-trajet"><div class="sea"><div class="band" style="padding-bottom:4px">
 <h1>Cap ou vitesse ?</h1>
 <p id="find" role="status"></p>
 <p id="sub"></p>
@@ -117,46 +133,51 @@ details{border-top:1px solid var(--line);padding:14px 0}summary{font-weight:600;
 <div class="ctl"><div><label for="ang">Angle au vent essayé : <output id="angv"></output></label><input type="range" id="ang" min="0" max="90" step="0.5">
 <label for="turn">Vent venant du <output id="turnv"></output></label><input type="range" id="turn" min="0" max="359" step="1"></div>
 <div class="row"><button id="undo2">Annuler</button><button id="auto">Meilleur angle</button><button id="play" class="main">Lancer la course</button></div></div>
-<div class="keys" id="keys"></div>
-<div id="inst"><button id="instb">Installer sur mon téléphone</button><p id="insth" role="status"></p></div>
-</div></header>
-<main class="band"><div class="cols">
-<section>
-<h2>Parcours</h2>
-<p class="soft">Déplacez les deux repères et le vent sur la carte, ou saisissez les valeurs ici.</p>
-<div class="row" id="trips"></div>
-<div class="form">
-<div><label for="dist">Distance</label><input id="dist" inputmode="decimal" autocomplete="off"></div>
-<div><label for="unit">Unité</label><select id="unit"><option value="nm">milles nautiques</option><option value="km">kilomètres</option></select></div>
-<div><label for="route">Cap vers l'arrivée (°)</label><input id="route" inputmode="decimal" autocomplete="off"></div>
-<div><label for="wind">Vent venant du (°)</label><input id="wind" inputmode="decimal" autocomplete="off"></div>
-<div><label for="gyb">Empannages</label><input id="gyb" inputmode="numeric" autocomplete="off"></div>
-<div><label for="loss">Perte à chacun (s)</label><input id="loss" inputmode="decimal" autocomplete="off"></div>
-</div>
+</div></div>
+<div class="band"><h2>Par rapport à la route directe</h2>
+<table id="cmp"><colgroup><col><col><col><col></colgroup><thead></thead><tbody></tbody></table>
+<p class="soft" id="cmpn" style="margin:12px 0 0"></p>
+<div id="inst"><button id="instb">Installer sur mon téléphone</button><p id="insth" role="status"></p></div></div></section>
+<section id="p-vitesses" role="tabpanel" aria-labelledby="t-vitesses" hidden><div class="sea band" style="padding-block:16px"><p class="res"></p></div>
+<div class="band cols"><div>
 <h2>Vitesses du bateau</h2>
 <p class="soft">180° = plein vent arrière. 170° et 190° sont équivalents, un bord de chaque côté. Les valeurs de départ sont des exemples.</p>
 <div class="row"><select id="boat" aria-label="Exemple de bateau" style="flex:1 1 190px"><option value="">Charger un exemple…</option><option value="0">Croiseur</option><option value="1">Voilier rapide</option><option value="2">Voilier lourd</option></select><button id="undo">Annuler</button></div>
-<table><thead><tr><th>Angle (°)</th><th>Vitesse (nœuds)</th><th>Route en plus</th><th>Avance</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+<table class="boat"><thead><tr><th>Angle (°)</th><th>Vitesse (nœuds)</th><th>Route en plus</th><th>Avance</th><th></th></tr></thead><tbody id="tb"></tbody></table>
 <button id="add">Ajouter un angle</button>
 <p id="msg" role="alert"></p>
-</section>
-<section>
+</div><div>
 <h2>Votre vitesse suffit-elle ?</h2>
 <p class="soft">Tant que la courbe du bateau passe au-dessus du pointillé, le détour est rentable. Faites glisser les points pour changer les vitesses.</p>
 <div class="chart"><svg id="c1" role="img" aria-label="Vitesse du bateau et vitesse à dépasser selon l'angle"></svg><div class="tip"></div></div>
 <h2>Temps gagné ou perdu selon l'angle</h2>
 <p class="soft">Par rapport à la route directe. Glissez sur la courbe pour essayer un angle.</p>
 <div class="chart"><svg id="c2" role="img" aria-label="Avance sur la route directe selon l'angle"></svg><div class="tip"></div></div>
-<details><summary>Comment c'est calculé</summary>
+</div></div></section>
+<section id="p-reglages" role="tabpanel" aria-labelledby="t-reglages" hidden><div class="sea band" style="padding-block:16px"><p class="res"></p></div>
+<div class="band cols"><div>
+<h2>Parcours</h2>
+<p class="soft">Choisissez un trajet d'exemple ou saisissez les valeurs. Vous pouvez aussi tout déplacer sur la carte.</p>
+<div class="row" id="trips"></div>
+<div class="form">
+<div><label for="dist">Distance</label><input id="dist" inputmode="decimal" autocomplete="off"></div>
+<div><label for="unit">Unité</label><select id="unit"><option value="km">kilomètres</option><option value="nm">milles nautiques</option></select></div>
+<div><label for="route">Cap vers l'arrivée (°)</label><input id="route" inputmode="decimal" autocomplete="off"></div>
+<div><label for="wind">Vent venant du (°)</label><input id="wind" inputmode="decimal" autocomplete="off"></div>
+<div><label for="gyb">Empannages</label><input id="gyb" inputmode="numeric" autocomplete="off"></div>
+<div><label for="loss">Perte à chacun (s)</label><input id="loss" inputmode="decimal" autocomplete="off"></div>
+</div>
+</div><div>
+<h2>Comment c'est calculé</h2>
 <p>Avec le vent dans l'axe, s'écarter de <i>e</i> degrés du plein vent arrière allonge la route de 1 / cos(<i>e</i>). La vitesse utile vers l'arrivée vaut donc vitesse × cos(<i>e</i>), et le meilleur angle est celui où elle est la plus grande.</p>
 <p>Le nombre d'empannages ne change pas la distance : beaucoup de petits zigzags ou un seul grand, c'est la même longueur. Seul le temps perdu à chaque manœuvre compte.</p>
-<p>Entre deux angles saisis, la vitesse est estimée par une courbe lissée. Le calcul suppose un vent constant en force et en direction, sans courant ni vagues, et ne vérifie pas si la route traverse une terre. Agrandissez la carte pour le voir.</p><p>La route directe est à cap constant (loxodromie). Sur une traversée d'océan, les zigzags dessinés sont légèrement approchés, car l'échelle de la carte change avec la latitude.</p><p>Fond de carte : Natural Earth, domaine public. Il sert à se repérer, pas à naviguer. Les petits lacs n'y figurent pas.</p></details>
-</section></div></main>
+<p>Entre deux angles saisis, la vitesse est estimée par une courbe lissée. Le calcul suppose un vent constant en force et en direction, sans courant ni vagues, et ne vérifie pas si la route traverse une terre. Agrandissez la carte pour le voir.</p><p>La route directe est à cap constant (loxodromie). Sur une traversée d'océan, les zigzags dessinés sont légèrement approchés, car l'échelle de la carte change avec la latitude.</p><p>Fond de carte : Natural Earth, domaine public. Il sert à se repérer, pas à naviguer. Les petits lacs n'y figurent pas.</p></div></div></section>
+</main>
 <script>{
 const $=i=>document.getElementById(i),R=Math.PI/180,KEY='cap-ou-vitesse-1';
 const boats=[[[180,5],[170,5.25],[160,5.7],[150,6.15],[140,6.5],[130,6.75],[120,6.9],[105,7],[90,6.8]],[[180,6],[170,6.6],[160,7.5],[150,8.8],[140,10.2],[130,11],[120,11.4],[105,11.5],[90,10.5]],[[180,5],[170,5.05],[160,5.15],[150,5.3],[140,5.5],[130,5.7],[120,5.8],[105,5.9],[90,5.7]]];
 const trips=[['Las Palmas – Sainte-Lucie',[-15.4,28.12],[-60.97,14.09],72,6],['Nice – Calvi',[7.29,43.68],[8.76,42.58],316,4],['Lac Léman',[6.62,46.5],[6.345,46.452],60,3]];
-let S={pts:boats[0],A:trips[0][1],B:trips[0][2],dist:0,unit:'nm',route:0,wind:72,gyb:6,loss:0,ang:null},hist=[],last,clock=null,raf=0;
+let S={pts:boats[0],A:trips[0][1],B:trips[0][2],dist:0,unit:'km',v:2,route:0,wind:72,gyb:6,loss:0,ang:null},hist=[],last,clock=null,raf=0;
 const ok=s=>s&&Array.isArray(s.pts)&&s.pts.length>1&&s.pts.every(p=>p.every(Number.isFinite))&&['dist','route','wind','gyb','loss'].every(k=>Number.isFinite(s[k]));
 const num=t=>{t=String(t).trim().replace(/[\s\u202f]/g,'').replace(',','.');return t===''?NaN:Number(t)};
 const f=(x,d=1)=>x.toLocaleString('fr-FR',{maximumFractionDigits:d});
@@ -197,7 +218,7 @@ const nmT=x=>{const k=S.unit==='km',v=k?x*1.852:x;return f(v,v<2?2:v<20?1:0)+(k?
 let V={x:-38,y:22,k:6},W=0,H=0;
 const px=p=>[(p[0]-V.x)*V.k+W/2,(V.y-my(p[1]))*V.k+H/2],un=(x,y)=>[(x-W/2)/V.k+V.x,Math.max(-80,Math.min(80,ly(V.y-(y-H/2)/V.k)))];
 const lim2=()=>{V.k=Math.max(W/360,Math.min(40000,V.k));V.x=Math.max(-400,Math.min(400,V.x));V.y=Math.max(-150,Math.min(150,V.y))};
-function frameTrip(){const P=[S.A,S.B].map(p=>[p[0],my(p[1])]),d=[P[1][0]-P[0][0],P[1][1]-P[0][1]],pts=[...P];
+function frameTrip(){if(!W)return;const P=[S.A,S.B].map(p=>[p[0],my(p[1])]),d=[P[1][0]-P[0][0],P[1][1]-P[0][1]],pts=[...P];
  for(const q of[best,sel])if(q&&q!==ref&&q.r<2.2)for(const[u,v]of path(q))pts.push([P[0][0]+u*d[0]+v*d[1],P[0][1]+u*d[1]-v*d[0]]);
  const X=pts.map(p=>p[0]),Y=pts.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),wide=W>640,l=wide?170:44,rr=wide?100:66,t=wide?80:185,b=wide?50:44;
  V.k=Math.min((W-l-rr)/Math.max(x1-x0,1e-4),(H-t-b)/Math.max(y1-y0,1e-4));lim2();V.x=(x0+x1)/2-(l-rr)/2/V.k;V.y=(y0+y1)/2+(t-b)/2/V.k;base();map()}
@@ -234,12 +255,21 @@ function map(){if(!W)return;const a=px(S.A),b=px(S.B),u=[b[0]-a[0],b[1]-a[1]],to
  o+=`<path d="M16 ${H-20}v6h${sw}v-6" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="16" y="${H-26}">${f(n,3)} ${S.unit==='km'?'km':n>1?'milles':'mille'}</text>`;
  $('dyn').innerHTML=o;$('clock').textContent=c;$('hA').setAttribute('transform',`translate(${a})`);$('hB').setAttribute('transform',`translate(${b})`);$('needle').setAttribute('transform',`rotate(${S.wind})`);$('flow').setAttribute('patternTransform',`rotate(${to-90})`)}
 
-function heads(q){const to=S.wind+180,a=180-q.t,n=x=>String(Math.round(((x%360)+360)%360)%360).padStart(3,'0')+'°';return q.k?`caps ${n(to+a)} et ${n(to-a)}`:`cap ${n(S.route)}`}
-function text(){if(!ref){$('find').textContent=off>=90?'L’arrivée n’est pas au portant.':'Il manque une vitesse.';$('sub').textContent=off>=90?'Tournez le vent ou déplacez l’arrivée : ce simulateur compare des routes vent arrière.':`Ajoutez la vitesse du bateau à ${f(180-off)}° du vent, celle de la route directe.`;$('keys').innerHTML='';return}
- if(best===ref){$('find').textContent='La route directe est la plus rapide.';$('sub').textContent='Avec ces vitesses, aucun zigzag ne compense la distance ajoutée.'}
+function heads(q){const to=S.wind+180,a=180-q.t,n=x=>String(Math.round(((x%360)+360)%360)%360).padStart(3,'0')+'°';return q.k?`${n(to+a)} puis ${n(to-a)}`:n(S.route)}
+function text(){$('cmp').hidden=!ref;let n='';if(!ref){n='Le tableau revient dès que la route directe est calculable.';$('find').textContent=off>=90?'L’arrivée n’est pas au portant.':'Il manque une vitesse.';$('sub').textContent=off>=90?'Tournez le vent ou déplacez l’arrivée : ce simulateur compare des routes vent arrière.':`Ajoutez la vitesse du bateau à ${f(180-off)}° du vent, celle de la route directe.`}
+ else{if(best===ref){$('find').textContent='La route directe est la plus rapide.';$('sub').textContent='Avec ces vitesses, aucun zigzag ne compense la distance ajoutée.'}
  else{$('find').textContent=`À ${f(best.t)}° du vent, vous gagnez ${dur(best.g)}.`;$('sub').textContent=lim<=xs[0]+.01?`Tous les angles saisis jusqu’à ${f(lim)}° restent plus rapides que la route directe.`:`Angle limite : ${f(lim)}°. Si vous vous écartez davantage, vous arrivez après la route directe.`}
- const c=(col,n,q)=>`<div><span><i style="border-color:${col}${q===ref?';border-top-style:dotted':''}"></i>${n}</span><b>${isFinite(q.T)?dur(q.T):'n’arrive jamais'}</b><span>${f(q.v,2)} nœuds, ${isFinite(q.r)?nmT(D*q.r):'aucune progression'}, ${heads(q)}</span></div>`;
- $('keys').innerHTML=c('var(--ink)','Route directe',ref)+(Math.abs(sel.t-best.t)>.2?c('var(--you)',`Votre essai à ${f(sel.t)}°`,sel)+(best===ref?'':c('var(--best)',`Meilleur angle, ${f(best.t)}°`,best)):best===ref?'':c('var(--you)',`Meilleur angle, ${f(best.t)}°`,best))}
+ compare();if(best===ref)n='Aucun zigzag ne fait mieux : le meilleur choix est la route directe.';else if(Math.abs(sel.t-best.t)<.2)n='Votre choix est déjà le meilleur angle. Déplacez le curseur « Angle au vent essayé » pour en comparer un autre.';
+ else if(isFinite(sel.T))n=`Votre choix arrive ${dur(sel.T-best.T)} après le meilleur angle.`}
+ $('cmpn').textContent=n;document.querySelectorAll('.res').forEach(e=>e.textContent=$('find').textContent)}
+/* tableau : route directe, choix, meilleur ; écarts en temps et en distance */
+function compare(){const Q=[ref,sel,best],km=S.unit==='km',d=(x,p='')=>{const a=f(x*1.852,x<11?1:0)+' km',b=f(x,x<20?1:0)+' '+(x<2?'mille':'milles');return`${p}${km?a:b}<small>${km?b:a}</small>`};
+ const row=(n,c,fn)=>`<tr class="${c}"><th scope="row">${n}</th>${Q.map((q,i)=>{let v=fn(q,i),k=i===1?'sel':'';if(Array.isArray(v)){k+=' '+v[1];v=v[0]}return`<td class="${k}">${v}</td>`}).join('')}</tr>`;
+ $('cmp').tHead.innerHTML='<tr><td></td>'+[['Route directe','--ink'],['Votre choix','--you'],['Meilleur','--best']].map(([n,c],i)=>`<th scope="col" class="${i===1?'sel':''}"><i style="border-color:var(${c})${i?'':';border-top-style:dotted'}"></i>${n}<small>${f(Q[i].t)}° du vent</small></th>`).join('')+'</tr>';
+ $('cmp').tBodies[0].innerHTML=row('Temps','big',(q,i)=>{if(!i)return'–<small>référence</small>';if(!isFinite(q.T))return['jamais<small>n’arrive pas</small>','dn'];const g=ref.T-q.T;return Math.abs(g)*3600<.5?'0<small>même temps</small>':g>0?[`− ${dur(g)}<small>gagné</small>`,'up']:[`+ ${dur(g)}<small>perdu</small>`,'dn']})
+ +row('Distance','big',(q,i)=>{if(!i)return'–<small>référence</small>';if(!isFinite(q.r))return'–';const x=D*(q.r-1);return x<.0005?'0<small>même distance</small>':`+ ${km?f(x*1.852,x<11?1:0)+' km':f(x,x<20?1:0)+(x<2?' mille':' milles')}<small>${f((q.r-1)*100,q.r<1.1?1:0)} % en plus</small>`})
+ +row('Durée totale','',q=>isFinite(q.T)?dur(q.T):'–')+row('Distance totale','',q=>isFinite(q.r)?d(D*q.r):'–')+row('Vitesse','',q=>f(q.v,2)+' nœuds')
+ +row('Cap à tenir','',q=>heads(q))}
 
 function table(){$('tb').innerHTML=S.pts.map((p,i)=>`<tr><td><input id="a${i}" data-i="${i}" data-c="0" inputmode="decimal" autocomplete="off" aria-label="Angle ${i+1}" value="${f(p[0])}"></td><td><input id="v${i}" data-i="${i}" data-c="1" inputmode="decimal" autocomplete="off" aria-label="Vitesse à ${f(p[0])} degrés" value="${f(p[1],2)}"></td><td></td><td class="adv"></td><td><button data-del="${i}" aria-label="Supprimer ${f(p[0])} degrés">×</button></td></tr>`).join('')}
 function cells(){[...$('tb').rows].forEach((r,i)=>{const q=ref&&run(S.pts[i][0]);r.cells[2].textContent=q&&q.k&&isFinite(q.r)?'+ '+f((q.r-1)*100,q.r<1.1?1:0)+'\u202f%':'–';r.cells[3].textContent=!q?'–':!isFinite(q.T)?'jamais':!q.k?'référence':sg(ref.T-q.T);r.classList.toggle('on',!!sel&&Math.abs(sel.t-S.pts[i][0])<.26)})}
@@ -285,7 +315,7 @@ const why={dist:'La distance doit être supérieure à 0.',route:'Le cap va de 0
 for(const k in rules){$(k).addEventListener('input',e=>{const v=num(e.target.value),g=rules[k](v);e.target.setCustomValidity(g?'':why[k]);if(g){if(k==='dist')place(S.route,S.unit==='km'?v/1.852:v);else if(k==='route')place(v,D);else S[k]=v;stop();draw();if(k==='dist'||k==='route')frameTrip()}});$(k).addEventListener('change',e=>{if(!rules[k](num(e.target.value))){e.target.reportValidity();e.target.setCustomValidity('')}e.target.blur();fields();keep()})}
 $('unit').onchange=e=>{if(e.target.value!==S.unit){S.unit=e.target.value;all();keep()}};
 $('trips').innerHTML=trips.map((t,i)=>`<button data-t="${i}">${t[0]}</button>`).join('');
-$('trips').onclick=e=>{const t=trips[e.target.dataset.t];if(t){S.A=[...t[1]];S.B=[...t[2]];S.wind=t[3];S.gyb=t[4];S.ang=null;all();frameTrip();keep()}};
+$('trips').onclick=e=>{const t=trips[e.target.dataset.t];if(t){S.A=[...t[1]];S.B=[...t[2]];S.wind=t[3];S.gyb=t[4];S.ang=null;go('trajet',1);all();frameTrip();keep()}};
 $('boat').onchange=e=>{if(e.target.value!==''){S.pts=boats[e.target.value].map(p=>[...p]);S.ang=null;e.target.value='';say();all();keep()}};
 $('tb').addEventListener('input',e=>{const{i,c}=e.target.dataset;if(c==='1'){const v=num(e.target.value);if(v>0&&v<=60){S.pts[i][1]=v;stop();draw()}}});
 $('tb').addEventListener('change',e=>{const{i,c}=e.target.dataset;let v=num(e.target.value);say();if(c==='1'){if(!(v>0&&v<=60))say('Une vitesse va de 0 à 60 nœuds, sans être nulle.')}
@@ -327,6 +357,11 @@ $('auto').onclick=()=>{S.ang=null;stop();draw();keep()};
 $('play').onclick=()=>{if(clock!==null){stop();map();return}if(matchMedia('(prefers-reduced-motion:reduce)').matches){map();return}
  const end=Math.max(ref.T,best.T,isFinite(sel.T)?Math.min(sel.T,ref.T*1.6):0);let t0;$('play').textContent='Arrêter';clock=0;const go=n=>{t0??=n;clock=Math.min(1,(n-t0)/8000)*end;map();if(n-t0<8000)raf=requestAnimationFrame(go);else{stop();map()}};raf=requestAnimationFrame(go)};
 
+/* onglets, avec adresse #vitesses ou #reglages */
+const TABS=['trajet','vitesses','reglages'],go=(n,push)=>{for(const t of TABS){const on=t===n;$('p-'+t).hidden=!on;$('t-'+t).setAttribute('aria-selected',on);$('t-'+t).tabIndex=on?0:-1}if(push){try{history.replaceState(null,'','#'+n)}catch{}scrollTo(0,0)}if(xs)draw()};
+TABS.forEach((t,i)=>{$('t-'+t).onclick=()=>go(t,1);$('t-'+t).onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=TABS[(i+d+3)%3];go(n,1);$('t-'+n).focus()}}});
+const fromHash=()=>go(TABS.includes(location.hash.slice(1))?location.hash.slice(1):'trajet');addEventListener('hashchange',fromHash);fromHash();
+
 /* pointeur sur les courbes */
 const pos=(e,s)=>{const b=s.getBoundingClientRect(),g=s._;return{px:e.clientX-b.left,t:Math.max(g.a0,Math.min(180,180-(e.clientX-b.left-M.l)/(g.W-M.l-M.r)*(180-g.a0))),v:g.lo+(g.H-M.b-(e.clientY-b.top))/(g.H-M.b-M.t)*(g.hi-g.lo)}};
 for(const id of['c1','c2']){const s=$(id),tip=s.nextElementSibling;let drag=null;
@@ -336,12 +371,15 @@ for(const id of['c1','c2']){const s=$(id),tip=s.nextElementSibling;let drag=null
  s.addEventListener('pointermove',e=>{if(!s._)return;const p=pos(e,s);let t=Math.round(p.t*2)/2;if(drag&&id==='c1'){drag[1]=Math.max(.1,Math.min(60,Math.round(p.v*20)/20));t=drag[0];stop();draw();$('v'+S.pts.indexOf(drag)).value=f(drag[1],2)}else if(drag){S.ang=t;stop();draw()}show(p,t)});
  const end=()=>{if(drag){drag=null;hold=null;draw();keep()}};s.addEventListener('pointerup',end);s.addEventListener('pointercancel',()=>{end();hide()});s.addEventListener('pointerleave',()=>{if(!drag)hide()})}
 
-const ro=new ResizeObserver(()=>{const m=$('mapw'),h=m.clientHeight;if(m.clientWidth!==W||h!==H){const first=!W;W=m.clientWidth;H=h;draw();first?frameTrip():base()}});
+const ro=new ResizeObserver(()=>{const m=$('mapw'),h=m.clientHeight;if(m.clientWidth&&(m.clientWidth!==W||h!==H)){const first=!W;W=m.clientWidth;H=h;draw();first?frameTrip():base()}});
+addEventListener('resize',()=>{if($('p-trajet').hidden)draw()});
 new MutationObserver(base).observe(document.documentElement,{attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',base);document.fonts?.ready.then(base);
-function start(d){let s=ok(d)?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(ok(s)){S={...S,...s};const g=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite);if(!g(s.A)||!g(s.B)){S.A=[...trips[0][1]];place(s.route,s.unit==='km'?s.dist/1.852:s.dist)}}S.pts=S.pts.map(p=>[...p]);last=JSON.stringify(S);all();ro.observe($('mapw'))}
+function start(d){let s=ok(d)?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(ok(s)){S={...S,...s};if(s.v!==2){S.unit='km';S.v=2}const g=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite);if(!g(s.A)||!g(s.B)){S.A=[...trips[0][1]];place(s.route,s.unit==='km'?s.dist/1.852:s.dist)}}S.pts=S.pts.map(p=>[...p]);last=JSON.stringify(S);all();ro.observe($('mapw'))}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }</script><script>{
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker,avant=sw.controller;
+ // nouvelle version prête juste après l'ouverture : on la montre tout de suite, les réglages sont gardés
+ sw.addEventListener('controllerchange',()=>{if(avant&&performance.now()<20000)location.reload()});sw.register('sw.js').catch(()=>{})}
 const b=document.getElementById('instb'),h=document.getElementById('insth'),box=document.getElementById('inst');let ask=null;
 if(navigator.standalone)box.hidden=true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
